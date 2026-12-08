@@ -26,7 +26,7 @@ func (t *Template) ExternalNames(globals ...string) []NameUse {
 		bound[name] = true
 	}
 	collectBoundNames(t.nodes, bound)
-	w := nameWalker{src: t.src, bound: bound, seen: map[string]bool{}}
+	w := nameWalker{src: t.src, lines: lineIndex{src: t.src}, bound: bound, seen: map[string]bool{}}
 	w.nodes(t.nodes)
 	return w.out
 }
@@ -49,7 +49,7 @@ func (t *Template) ExternalPaths(globals ...string) []NameUse {
 		bound[name] = true
 	}
 	collectBoundNames(t.nodes, bound)
-	w := nameWalker{src: t.src, bound: bound, seen: map[string]bool{}, paths: true}
+	w := nameWalker{src: t.src, lines: lineIndex{src: t.src}, bound: bound, seen: map[string]bool{}, paths: true}
 	w.nodes(t.nodes)
 	return w.out
 }
@@ -83,6 +83,7 @@ func collectBoundNames(nodes []node, bound map[string]bool) {
 
 type nameWalker struct {
 	src   string
+	lines lineIndex
 	bound map[string]bool
 	loops []string // loop variables in scope, innermost last
 	seen  map[string]bool
@@ -211,7 +212,7 @@ func (w *nameWalker) expr(ex expression) {
 		if w.paths {
 			if p := w.path(x); p != "" && !w.seen[p] {
 				w.seen[p] = true
-				line, col := lineCol(w.src, x.pos)
+				line, col := w.lines.lineCol(x.pos)
 				w.out = append(w.out, NameUse{Name: p, Line: line, Col: col})
 			}
 			for _, seg := range x.segs[1:] {
@@ -224,7 +225,7 @@ func (w *nameWalker) expr(ex expression) {
 		root := x.segs[0].name
 		if !w.defined(root) && !w.seen[root] {
 			w.seen[root] = true
-			line, col := lineCol(w.src, x.pos)
+			line, col := w.lines.lineCol(x.pos)
 			w.out = append(w.out, NameUse{Name: root, Line: line, Col: col})
 		}
 		for _, seg := range x.segs[1:] {
@@ -242,7 +243,7 @@ func (w *nameWalker) expr(ex expression) {
 		for _, call := range x.filters {
 			if w.filters && !w.filterSeen[call.name] {
 				w.filterSeen[call.name] = true
-				line, col := lineCol(w.src, call.pos)
+				line, col := w.lines.lineCol(call.pos)
 				w.filterOut = append(w.filterOut, NameUse{Name: call.name, Line: line, Col: col})
 			}
 			for _, arg := range call.args {
@@ -273,7 +274,7 @@ func sortedKeys(m map[string]expression) []string {
 // refuses a template that calls an unknown filter at publish time, instead of
 // failing on the first render that reaches the call.
 func (t *Template) FilterNames() []NameUse {
-	w := nameWalker{src: t.src, bound: map[string]bool{}, seen: map[string]bool{}, filters: true, filterSeen: map[string]bool{}}
+	w := nameWalker{src: t.src, lines: lineIndex{src: t.src}, bound: map[string]bool{}, seen: map[string]bool{}, filters: true, filterSeen: map[string]bool{}}
 	w.nodes(t.nodes)
 	return w.filterOut
 }

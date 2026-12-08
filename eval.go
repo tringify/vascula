@@ -5,6 +5,7 @@ import (
 	"html"
 	"sort"
 	"strings"
+	"unicode/utf8"
 )
 
 // posError carries a byte offset into the template source so the Render boundary can render a
@@ -72,6 +73,33 @@ func lineCol(src string, pos int) (int, int) {
 		}
 	}
 	return line, col
+}
+
+// lineIndex answers lineCol for many offsets in one source: it records where
+// each line starts once, then finds a line by binary search and counts
+// characters only within that line.
+type lineIndex struct {
+	src    string
+	starts []int
+}
+
+func (ix *lineIndex) lineCol(pos int) (int, int) {
+	if pos < 0 {
+		pos = 0
+	}
+	if pos > len(ix.src) {
+		pos = len(ix.src)
+	}
+	if ix.starts == nil {
+		ix.starts = []int{0}
+		for i := 0; i < len(ix.src); i++ {
+			if ix.src[i] == '\n' {
+				ix.starts = append(ix.starts, i+1)
+			}
+		}
+	}
+	line := sort.Search(len(ix.starts), func(i int) bool { return ix.starts[i] > pos }) - 1
+	return line + 1, utf8.RuneCountInString(ix.src[ix.starts[line]:pos]) + 1
 }
 
 // scope is a frame of local variables. A render has one top-level frame (the
