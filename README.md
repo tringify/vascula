@@ -65,6 +65,20 @@ agents. Every template example in `docs/` is rendered by
 `docs/filters.md`, and every Go program in the docs is compiled and run by
 `scripts/verify_examples.py`.
 
+## AI agent skill
+
+If you write Vascula templates with an AI coding agent (Claude Code, Cursor,
+Codex, Windsurf, Antigravity, or other Agent Skills clients), install the
+[`vascula`](skills/vascula/SKILL.md) skill:
+
+```sh
+npx skills add tringify/vascula
+```
+
+It teaches the agent Vascula's syntax, auto-escaping rules, built-in filters,
+Liquid differences, and host-extensibility boundaries without loading the full
+docs into every prompt.
+
 ## Embed Vascula
 
 Compile once and render with request-specific options. Supply application data

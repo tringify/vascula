@@ -15,6 +15,14 @@ Machine-readable versions: [llms.txt](/llms.txt) (index),
 [llms-full.txt](/llms-full.txt) (every page in one file), and any page as
 Markdown by adding `.md` to its address, for example [/filters.md](/filters.md).
 
+**Agent Skill:** Install the [`vascula`](https://github.com/tringify/vascula/blob/main/skills/vascula/SKILL.md)
+skill in Claude Code, Cursor, Codex, Windsurf, Antigravity, or any Agent Skills
+client:
+
+```sh
+npx skills add tringify/vascula
+```
+
 ## Rules that prevent most mistakes
 
 1. **Output is always HTML-escaped.** Never use `raw` or `{% raw %}`; they do
