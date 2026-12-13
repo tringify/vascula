@@ -38,6 +38,38 @@ func (p *parser) leave() { p.nesting-- }
 // return new collections; host filters are trusted code), so an identity keeps
 // describing the same contents.
 func (b *budget) value(value interface{}) error {
+	// A single string or scalar is counted here directly, with exactly the
+	// nodes, steps and bytes the general walk below would charge for it.
+	n := -1
+	switch t := value.(type) {
+	case nil, bool, int, int64:
+		n = -2
+	case string:
+		n = len(t)
+	case safeString:
+		n = len(t)
+	case SafeHTML:
+		n = len(t)
+	case jsonString:
+		n = len(t)
+	case HTMLAttr:
+		n = len(t)
+	}
+	if n != -1 {
+		if b.maxValueNodes <= 0 {
+			return fmt.Errorf("render budget exceeded: too many value nodes")
+		}
+		if err := b.step(); err != nil {
+			return err
+		}
+		if n < 0 {
+			return nil
+		}
+		if n > b.maxValueBytes {
+			return fmt.Errorf("render budget exceeded: value too large")
+		}
+		return b.spend(n / 64)
+	}
 	nodes, bytes := 0, 0
 	addBytes := func(n int) error {
 		if n > b.maxValueBytes-bytes {

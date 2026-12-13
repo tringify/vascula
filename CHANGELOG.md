@@ -1,5 +1,25 @@
 # Changelog
 
+## v1.1.2
+
+Faster rendering. Templates render exactly the same output, and the render
+limits trip at exactly the same point.
+
+- **Output buffer:** a template sizes its output buffer from its previous
+  render, so a large page is no longer copied while it grows.
+- **Escaping:** printing trusted HTML no longer unescapes it when the result
+  is not needed.
+- **Render limits:** a single string, number or boolean is counted against the
+  limits without walking it as a collection.
+- **Numbers:** text that cannot be a number is no longer parsed as one when a
+  template compares or calculates with it.
+
+## v1.1.1
+
+- **Inspection:** listing the names and filters a large template reads is
+  faster: each position's line and column comes from a line index built once,
+  instead of counting from the start of the source.
+
 ## v1.1.0
 
 - **Filters:** the `slug` filter makes a URL- and attribute-safe name from text.

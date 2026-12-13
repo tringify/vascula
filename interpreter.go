@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"sync/atomic"
 )
 
 const (
@@ -16,8 +17,9 @@ const (
 // account for both the source and the host's form-profile revision, since
 // CompileWithOptions snapshots form definitions into the template.
 type Template struct {
-	nodes []node
-	src   string // retained so runtime errors can report line:col against the original source
+	sizeHint atomic.Int64 // last output size, to size the next render's buffer
+	nodes    []node
+	src      string // retained so runtime errors can report line:col against the original source
 }
 
 // Compile parses source into a Template and registers no forms. The host
@@ -177,6 +179,9 @@ func (t *Template) Render(opts Options) (string, error) {
 	root := topFrame(opts.Settings, opts.Globals)
 
 	var out strings.Builder
+	if hint := t.sizeHint.Load(); hint > 0 && hint <= 4<<20 {
+		out.Grow(int(hint))
+	}
 	e := &evalCtx{
 		root:          orEmptyMap(opts.Data),
 		allowed:       allowed,
@@ -195,6 +200,7 @@ func (t *Template) Render(opts Options) (string, error) {
 	if err := e.renderNodes(t.nodes); err != nil {
 		return "", t.locate(err)
 	}
+	t.sizeHint.Store(int64(out.Len()))
 	return out.String(), nil
 }
 

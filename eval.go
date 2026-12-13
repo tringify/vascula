@@ -591,7 +591,11 @@ func (e *evalCtx) writeIn(v interface{}, at printContext) error {
 	switch ss := v.(type) {
 	case safeString:
 		s = string(ss)
-		text = html.UnescapeString(s)
+		// The unescaped text is only read below for a url(), an unquoted
+		// attribute value or an attribute name.
+		if at.cssURL || at.unquoted || at.attrName {
+			text = html.UnescapeString(s)
+		}
 	case jsonString:
 		s = string(ss)
 		text = s
@@ -600,7 +604,9 @@ func (e *evalCtx) writeIn(v interface{}, at printContext) error {
 		}
 	case SafeHTML: // host-vouched trusted HTML — emit as-is, no auto-escape
 		s = string(ss)
-		text = html.UnescapeString(s)
+		if at.cssURL || at.unquoted || at.attrName {
+			text = html.UnescapeString(s)
+		}
 		if at.inTag {
 			// Inside a tag HTML is only text: as in Go's html/template its
 			// tags are stripped and the rest is escaped like any string.

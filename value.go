@@ -160,7 +160,11 @@ func toFloat(v interface{}) (float64, bool) {
 	case int64:
 		return float64(x), true
 	case string:
-		f, err := strconv.ParseFloat(strings.TrimSpace(x), 64)
+		t := strings.TrimSpace(x)
+		if t == "" || !floatStart(t[0]) {
+			return 0, false
+		}
+		f, err := strconv.ParseFloat(t, 64)
 		return f, err == nil
 	case Number:
 		f, err := x.Float64()
@@ -168,6 +172,16 @@ func toFloat(v interface{}) (float64, bool) {
 	default:
 		return 0, false
 	}
+}
+
+// floatStart reports whether strconv.ParseFloat could accept a string that
+// starts with c: a digit, sign, point, or the start of inf/infinity/nan.
+func floatStart(c byte) bool {
+	switch {
+	case c >= '0' && c <= '9', c == '+', c == '-', c == '.', c == 'i', c == 'I', c == 'n', c == 'N':
+		return true
+	}
+	return false
 }
 
 func isEmptyValue(v interface{}) bool {
