@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://vascula.dev"><img src=".github/assets/vascula-greenhouse.webp" width="100%" alt="Pixel-art greenhouse at night: glowing green vines connect a developer at a desk to products, a shop front, carts and parcels."></a>
+  <a href="https://vascula.dev"><img src=".github/assets/vascula-leaf.webp" width="100%" alt="Vascula: a backlit leaf with a drop of water on it, full of template code."></a>
 </p>
 
 <h1 align="center">Vascula</h1>
@@ -16,7 +16,7 @@
 <p align="center">
   <a href="https://pkg.go.dev/vascula.dev/vascula"><img src="https://pkg.go.dev/badge/vascula.dev/vascula.svg" alt="Go reference"></a>
   <a href="https://github.com/tringify/vascula/actions/workflows/verify.yml"><img src="https://github.com/tringify/vascula/actions/workflows/verify.yml/badge.svg" alt="Verify"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-a6f87b" alt="MIT licence"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-c4ff5a" alt="MIT licence"></a>
 </p>
 
 Vascula is a template language for HTML and a Go library with no third-party
