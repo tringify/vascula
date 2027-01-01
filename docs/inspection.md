@@ -60,8 +60,40 @@ for _, use := range tmpl.ExternalNames("site") {
 }
 ```
 
-One case it cannot catch: reading a variable before the `assign` that creates
-it has run. That is still found when rendering.
+## Names read before they are set
+
+Reading a variable before the `assign` or `capture` that creates it has run is
+a render error. It is easy to miss, because it only happens on the path where
+the assignment was skipped. `UnsetNames` lists every such name with its first
+possible read, so you can refuse the template when it is saved.
+
+```go run
+package main
+
+import (
+	"fmt"
+
+	"vascula.dev/vascula"
+)
+
+func main() {
+	tmpl, err := vascula.Compile(`{% if sale %}{% assign note = 'On sale' %}{% endif %}{{ note }}`)
+	if err != nil {
+		panic(err)
+	}
+	for _, use := range tmpl.UnsetNames() {
+		fmt.Printf("%s (line %d, col %d)\n", use.Name, use.Line, use.Col)
+	}
+}
+```
+
+```output
+note (line 1, col 57)
+```
+
+Every branch counts as possible, also when two conditions always agree. Giving
+the variable a start value at the top of the template, `{% assign note = nil %}`,
+settles it.
 
 ## The fields a template reads
 

@@ -89,8 +89,8 @@ readable as `settings`; `Globals` adds further names every template can read.
 Use `Resolve` to supply child templates, `Filters` for trusted filters,
 `CompileOptions.Forms` and `CompileOptions.Tags` to declare form kinds and host
 tags, and `CompileOptions.Reserved` for names templates may not assign.
-`ExternalNames`, `ExternalPaths`, `FilterNames`, `RenderTargets`, `RenderArguments`, `UsesForm`
-and `UsesTag` support inspection before rendering; `IsBuiltinFilter` and `BuiltinFilters`
+`ExternalNames`, `ExternalPaths`, `UnsetNames`, `FilterNames`, `RenderTargets`, `RenderArguments`,
+`UsesForm` and `UsesTag` support inspection before rendering; `IsBuiltinFilter` and `BuiltinFilters`
 identify Vascula's own filters.
 
 Vascula does not supply a commerce API, identity system, route table, theme bundle

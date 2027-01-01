@@ -324,6 +324,7 @@ Use it in host code that reads template data directly: a host tag's
 | `UsesTag(name string) bool` | Whether the template contains the host tag `name`. |
 | `ExternalNames(globals ...string) []NameUse` | Every root name the template reads without defining it, excluding the given globals, with the position of its first use. |
 | `ExternalPaths(globals ...string) []NameUse` | Every distinct path the template reads from names it does not define, such as `order.number`, with the position of its first use. |
+| `UnsetNames(globals ...string) []NameUse` | Every name the template assigns or captures but may read before that has run, excluding the given globals, with the position of its first such read. |
 | `FilterNames() []NameUse` | Every filter the template calls, in source order, with the position of its first call. |
 
 All of them visit every branch, including ones that may not run. See

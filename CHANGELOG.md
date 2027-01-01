@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.2.0
+
+- **Inspection:** `Template.UnsetNames` lists every name a template assigns or
+  captures but may read before that has run, which is a render error on that
+  path. A host can refuse such a template when it is saved.
+
 ## v1.1.2
 
 Faster rendering. Templates render exactly the same output, and the render

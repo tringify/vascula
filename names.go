@@ -18,8 +18,8 @@ type NameUse struct {
 // Names bound by assign or capture anywhere in the template, loop variables
 // inside their loop, forloop inside a loop, settings, and the names passed as
 // globals are defined. Every branch is visited, including ones that may not
-// execute. Reading an assigned name before its assignment runs is not
-// detected; that remains a render error.
+// execute. UnsetNames lists the assigned names a template may read before
+// their assignment has run.
 func (t *Template) ExternalNames(globals ...string) []NameUse {
 	bound := map[string]bool{}
 	for _, name := range globals {
