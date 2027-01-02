@@ -88,7 +88,7 @@ type lexer struct {
 	src             string
 	pos             int
 	tokens          []token
-	pendingLeftTrim bool // set by -}} / -%} / -#}; trims the next TEXT token's left side
+	pendingLeftTrim bool // set by -}} / -%} / -#}; trims the left side of the text that directly follows
 	maxTokens       int
 	err             error
 }
@@ -181,6 +181,10 @@ func (l *lexer) run() error {
 			}
 		}
 
+		// A trim ends at the next tag or value: only text that directly follows
+		// the trimming delimiter loses its whitespace. Comments print nothing, so
+		// they leave it on.
+		l.pendingLeftTrim = false
 		if err := l.lexInner(closeSeq, closeTok); err != nil {
 			return err
 		}
@@ -234,8 +238,8 @@ func (l *lexer) lexInner(closeSeq string, closeTok tokenType) error {
 	}
 }
 
-// trimFollowingText flags that the next TEXT token should be left-trimmed;
-// emitText applies the trim when that text is emitted. The argument is unused.
+// trimFollowingText flags that directly following text should be left-trimmed;
+// emitText applies the trim, and the next tag or value clears it. The argument is unused.
 func (l *lexer) trimFollowingText(_ bool) { l.pendingLeftTrim = true }
 
 func (l *lexer) lexToken() error {

@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.2.1
+
+- **Whitespace control:** `-%}` and `-}}` trim only the text that directly
+  follows them. When a value or another tag came first, the trim carried over
+  and removed the space after it: `{%- if on -%}{{ name }} <b>new</b>` printed
+  `Ana<b>new</b>` and now prints `Ana <b>new</b>`. Comments print nothing, so
+  text after a comment is still trimmed.
+
 ## v1.2.0
 
 - **Inspection:** `Template.UnsetNames` lists every name a template assigns or

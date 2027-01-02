@@ -90,6 +90,10 @@ delimiter to remove all whitespace, including newlines, on that side.
 `{%-` and `{{-` trim before the tag; `-%}` and `-}}` trim after it. Comments
 accept `{#-` and `-#}` the same way.
 
+A trim reaches only the text right next to the delimiter. It stops at the next
+tag or value, so `{%- if on -%}{{ name }} is here` keeps the space after the
+name.
+
 ## Comments
 
 `{# ... #}` is removed from the output and can span lines. For a longer
